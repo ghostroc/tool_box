@@ -7,14 +7,14 @@
       :style="{ width: size + 'px', height: size + 'px' }"
       @click="handleSpin"
     ></canvas>
-    <view class="wheel-pointer" :style="{ top: pointerTop + 'px' }">
+    <view class="wheel-pointer" :style="{ top: '-16px' }">
       <view class="pointer-arrow"></view>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue';
+import { watch, onMounted } from 'vue';
 
 const props = defineProps({
   canvasId: { type: String, default: 'wheel-canvas' },
@@ -25,8 +25,6 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['spinEnd']);
-
-const pointerTop = computed(() => -16);
 
 function drawWheel() {
   const ctx = uni.createCanvasContext(props.canvasId);
@@ -102,7 +100,7 @@ function handleSpin() {
   // parent handles spin logic via spinning prop
 }
 
-watch(() => props.options, drawWheel, { deep: true });
+watch(() => props.options, drawWheel);
 
 onMounted(() => {
   drawWheel();

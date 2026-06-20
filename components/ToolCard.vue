@@ -1,5 +1,5 @@
 <template>
-  <view class="tool-card" :class="{ active: isActive }" @click="handleClick">
+  <view class="tool-card" :class="{ active: active }" @click="handleClick">
     <view class="tool-card__icon">
       <!-- 骰子：CSS 堆叠骰子 -->
       <view v-if="icon === 'dice'" class="icon-dice-stack">
@@ -29,8 +29,6 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
-
 const props = defineProps({
   icon: { type: String, required: true },
   title: { type: String, required: true },
@@ -39,8 +37,6 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['click']);
-
-const isActive = computed(() => props.active);
 
 function handleClick() {
   emit('click');
