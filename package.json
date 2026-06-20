@@ -11,14 +11,14 @@
     "build:app": "uni-app build -p app"
   },
   "dependencies": {
-    "@dcloudio/uni-app": "3.0.0-alpha-5010320260611001",
-    "@dcloudio/uni-app-plus": "3.0.0-alpha-5010320260611001",
-    "@dcloudio/uni-mp-weixin": "3.0.0-alpha-5010320260611001",
+    "@dcloudio/uni-app": "^3.0.0-alpha-5010320",
+    "@dcloudio/uni-app-plus": "^3.0.0-alpha-5010320",
+    "@dcloudio/uni-mp-weixin": "^3.0.0-alpha-5010320",
     "@dcloudio/uni-ui": "^1.5.12",
     "vue": "^3.4.0"
   },
   "devDependencies": {
-    "@dcloudio/vite-plugin-uni": "3.0.0-alpha-5010320260611001",
+    "@dcloudio/vite-plugin-uni": "^3.0.0-alpha-5010320",
     "vite": "^5.0.0"
   }
 }
