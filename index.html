@@ -14,6 +14,47 @@
   </head>
   <body>
     <div id="app"></div>
+    <script>
+      // Auto-generated from pages.json — required by @dcloudio/uni-h5
+      (function () {
+        var pages = [
+          { path: 'pages/index/index', meta: {}, style: {} },
+          { path: 'pages/dice/index', meta: {}, style: {} },
+          { path: 'pages/dice/library', meta: {}, style: {} },
+          { path: 'pages/wheel/index', meta: {}, style: {} },
+          { path: 'pages/wheel/edit', meta: {}, style: {} },
+          { path: 'pages/wheel/templates', meta: {}, style: {} },
+          { path: 'pages/players/index', meta: {}, style: {} },
+        ];
+        window.__uniConfig = {
+          pages: pages.map(function (p) { return p.path; }),
+          globalStyle: {
+            navigationBarBackgroundColor: '#2d4a2d',
+            navigationBarTextStyle: 'white',
+            backgroundColor: '#3e5c3e',
+            backgroundTextStyle: 'light',
+          },
+          router: { base: '/', mode: 'hash', strict: false, assets: '/' },
+          tabBar: { list: [] },
+          nvue: { 'flex-direction': 'column' },
+          locales: {},
+          themeConfig: {},
+          ready: true,
+          serviceReady: true,
+          onReady: function (cb) { cb(); },
+          onServiceReady: function (cb) { cb(); },
+        };
+        window.__uniRoutes = pages.map(function (p) {
+          p.meta.route = p.path;
+          return { path: '/' + p.path, meta: p.meta };
+        });
+        // Home page redirect: '/' → first page
+        window.__uniRoutes.push({
+          path: '/',
+          redirect: '/' + pages[0].path,
+        });
+      })();
+    </script>
     <script type="module" src="/main.js"></script>
   </body>
 </html>

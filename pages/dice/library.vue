@@ -104,8 +104,7 @@ function loadData() {
 function isSelected(id) { return selectedIds.value.includes(id); }
 
 function countOf(id) {
-  const combo = load('dice_current', { dice: [] });
-  const d = (combo.dice || []).find(dc => dc.id === id);
+  const d = (comboData.value.dice || []).find(dc => dc.id === id);
   return d ? d.count : 0;
 }
 
@@ -183,7 +182,7 @@ const selectedSummary = computed(() => {
   }).filter(Boolean).join(', ');
 });
 
-function goBack() { uni.navigateBack(); }
+function goBack() { uni.navigateTo({ url: '/pages/dice/index' }); }
 
 onMounted(loadData);
 </script>

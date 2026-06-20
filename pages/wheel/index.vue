@@ -5,7 +5,6 @@
       <text class="page-title">转盘</text>
       <view class="top-actions">
         <text class="action-btn" @click="openTemplates">📋 模板</text>
-        <text class="action-btn" @click="showHistory = true">🕐 历史</text>
       </view>
     </view>
 
@@ -14,14 +13,9 @@
         :canvasId="'main-wheel'"
         :size="260"
         :options="currentOptions"
-        :colors="currentColors"
         :spinning="spinning"
+        :rotation="wheelRotation"
       />
-    </view>
-
-    <view class="result-display" v-if="result">
-      <text class="result-label">结果</text>
-      <text class="result-value">{{ result }}</text>
     </view>
 
     <view class="wheel-actions">
@@ -34,104 +28,90 @@
     </view>
 
     <view class="option-tags" v-if="currentOptions.length > 0">
-      <text class="tags-label">当前选项（{{ currentOptions.length }}项）</text>
+      <text class="tags-label">选项（{{ currentOptions.length }}项）</text>
       <view class="tags-row">
         <view
           v-for="(opt, i) in currentOptions"
           :key="i"
           class="opt-tag"
-          :style="{ backgroundColor: currentColors[i % currentColors.length] }"
+          :style="{ backgroundColor: (opt && typeof opt === 'object' ? opt.color : '#999') }"
         >
-          <text>{{ opt }}</text>
+          <text>{{ typeof opt === 'string' ? opt : opt.text }}</text>
         </view>
-      </view>
-    </view>
-
-    <view v-if="showHistory" class="history-overlay" @click="showHistory = false">
-      <view class="history-panel" @click.stop>
-        <text class="history-title">历史记录</text>
-        <view v-if="history.length === 0" class="history-empty">
-          <text>暂无记录</text>
-        </view>
-        <view v-for="(h, i) in history" :key="i" class="history-item">
-          <text class="hi-result">{{ h.result }}</text>
-          <text class="hi-time">{{ formatTime(h.time) }}</text>
-        </view>
-        <text class="history-close" @click="showHistory = false">关闭</text>
       </view>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted, nextTick } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import WheelCanvas from '@/components/WheelCanvas.vue';
-import { load, save } from '@/utils/storage.js';
+import { load } from '@/utils/storage.js';
 import { playWheelTick, stopWheelTick } from '@/utils/sound.js';
 
-const DEFAULT_OPTIONS = ['火锅', '烧烤', '日料', '川菜', '意面'];
-const DEFAULT_COLORS = ['#e74c3c', '#f1c40f', '#3498db'];
+const DEFAULT_OPTIONS = [
+  { text: '火锅', color: '#e74c3c' },
+  { text: '烧烤', color: '#f1c40f' },
+  { text: '日料', color: '#3498db' },
+  { text: '川菜', color: '#2ecc71' },
+  { text: '意面', color: '#9b59b6' },
+];
 
-const currentOptions = ref([...DEFAULT_OPTIONS]);
-const currentColors = ref([...DEFAULT_COLORS]);
+const currentOptions = ref([]);
 const spinning = ref(false);
-const result = ref('');
-const history = ref([]);
-const showHistory = ref(false);
+const wheelRotation = ref(0);
 let spinTimer = null;
 
 function loadData() {
-  const current = load('wheel_current', {
-    options: DEFAULT_OPTIONS,
-    colors: DEFAULT_COLORS,
+  const current = load('wheel_current', { options: DEFAULT_OPTIONS });
+  const raw = current.options || [];
+  const fallbackColors = ['#e74c3c', '#f1c40f', '#3498db', '#2ecc71', '#9b59b6'];
+  currentOptions.value = raw.map((o, i) => {
+    if (typeof o === 'string') return { text: o, color: fallbackColors[i % fallbackColors.length] };
+    return { text: o.text || '', color: o.color || fallbackColors[i % fallbackColors.length] };
   });
-  currentOptions.value = current.options;
-  currentColors.value = current.colors;
-  history.value = load('wheel_history', []);
 }
 
 function spin() {
   if (spinning.value || currentOptions.value.length === 0) return;
+
+  const N = currentOptions.value.length;
+  const winnerIdx = Math.floor(Math.random() * N);
+
+  // Segment i's center is at (i * 360/N + 180/N) degrees clockwise from top
+  const anglePer = 360 / N;
+  const segCenter = winnerIdx * anglePer + anglePer / 2;
+
+  // CSS rotate(Xdeg) rotates clockwise. To bring segment at angle θ to the top,
+  // we need to rotate by (360 - θ) degrees clockwise.
+  const currentOffset = wheelRotation.value % 360;
+  let targetOffset = (360 - segCenter) % 360;
+  if (targetOffset <= currentOffset) targetOffset += 360;
+  const spinAngle = (targetOffset - currentOffset) + (5 + Math.floor(Math.random() * 4)) * 360;
+  const newRotation = wheelRotation.value + spinAngle;
+
   spinning.value = true;
   playWheelTick();
 
-  const duration = 2000 + Math.random() * 2000;
+  nextTick(() => {
+    wheelRotation.value = newRotation;
+  });
+
   clearTimeout(spinTimer);
   spinTimer = setTimeout(() => {
-    const idx = Math.floor(Math.random() * currentOptions.value.length);
-    result.value = currentOptions.value[idx];
     spinning.value = false;
     stopWheelTick();
-
-    const entry = {
-      result: result.value,
-      options: [...currentOptions.value],
-      time: Date.now(),
-    };
-    history.value.unshift(entry);
-    if (history.value.length > 5) history.value.pop();
-    save('wheel_history', history.value);
-  }, duration);
+  }, 4000);
 }
 
 function openEdit() { uni.navigateTo({ url: '/pages/wheel/edit' }); }
 function openTemplates() { uni.navigateTo({ url: '/pages/wheel/templates' }); }
 
-function formatTime(ts) {
-  const d = new Date(ts);
-  return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
-}
-
-function goBack() { uni.navigateBack(); }
+function goBack() { uni.navigateTo({ url: '/pages/index/index' }); }
 
 onMounted(loadData);
-
-// Fix #10: reload data when returning from sub-pages
-onShow(() => {
-  loadData();
-});
-
+onShow(() => { loadData(); });
 onUnmounted(() => {
   clearTimeout(spinTimer);
   stopWheelTick();
@@ -148,7 +128,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 .back-btn { font-size: 12px; color: var(--color-text-dim); }
 .page-title { font-size: 13px; color: var(--color-wood); letter-spacing: 1px; }
@@ -156,16 +136,6 @@ onUnmounted(() => {
 .action-btn { font-size: 10px; color: var(--color-text-dim); }
 
 .wheel-container { display: flex; justify-content: center; margin: 16px 0; }
-
-.result-display { text-align: center; margin: 12px 0; }
-.result-label { font-size: 11px; color: var(--color-text-dim); display: block; }
-.result-value {
-  font-size: 32px;
-  font-weight: bold;
-  color: var(--color-text);
-  text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
-  display: block;
-}
 
 .wheel-actions {
   display: flex;
@@ -203,41 +173,5 @@ onUnmounted(() => {
   border-radius: 10px;
   font-size: 11px;
   color: #fff;
-}
-
-.history-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-.history-panel {
-  background: #3e5c3e;
-  border-radius: 14px;
-  padding: 20px;
-  width: 80%;
-  max-height: 60%;
-  overflow-y: auto;
-  border: 2px solid var(--color-wood);
-}
-.history-title { font-size: 14px; color: var(--color-wood); display: block; margin-bottom: 12px; }
-.history-empty { text-align: center; padding: 20px; color: var(--color-text-muted); font-size: 13px; }
-.history-item {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-}
-.hi-result { color: var(--color-text); font-size: 13px; }
-.hi-time { color: var(--color-text-muted); font-size: 11px; }
-.history-close {
-  display: block;
-  text-align: center;
-  margin-top: 12px;
-  color: var(--color-wood);
-  font-size: 13px;
 }
 </style>

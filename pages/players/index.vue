@@ -60,7 +60,7 @@ function resetZone() {
   zoneKey.value++;
 }
 
-function goBack() { uni.navigateBack(); }
+function goBack() { uni.navigateTo({ url: '/pages/index/index' }); }
 </script>
 
 <style scoped>

@@ -78,11 +78,16 @@ onMounted(() => {
   }
   if (!load('dice_library')) save('dice_library', PRESET_DICE);
   if (!load('dice_current')) save('dice_current', { dice: DEFAULT_DICE_COMBO });
-  if (!load('wheel_templates')) save('wheel_templates', []);
+  // wheel_templates initialised by templates page on first visit
   if (!load('wheel_current')) {
     save('wheel_current', {
-      options: ['火锅', '烧烤', '日料', '川菜', '意面'],
-      colors: ['#e74c3c', '#f1c40f', '#3498db'],
+      options: [
+        { text: '火锅', color: '#e74c3c' },
+        { text: '烧烤', color: '#f1c40f' },
+        { text: '日料', color: '#3498db' },
+        { text: '川菜', color: '#2ecc71' },
+        { text: '意面', color: '#9b59b6' },
+      ],
     });
   }
   if (!load('wheel_history')) save('wheel_history', []);

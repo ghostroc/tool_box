@@ -59,17 +59,21 @@ function handleClick() {
   transform: scale(0.96);
 }
 .tool-card__icon {
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
   margin-bottom: 12px;
 }
 .icon-emoji {
-  font-size: 48px;
+  font-size: 44px;
+  line-height: 1;
 }
 /* CSS 骰子堆叠 */
 .icon-dice-stack {
   position: relative;
-  width: 52px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   margin: 0 auto;
 }
 .dice-back {
@@ -112,8 +116,8 @@ function handleClick() {
 /* CSS 转盘 */
 .icon-wheel {
   position: relative;
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   margin: 0 auto;
 }
 .wheel-body {

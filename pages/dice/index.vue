@@ -128,7 +128,7 @@ function stopAccel() {
   clearTimeout(rollTimer);
 }
 
-function goBack() { uni.navigateBack(); }
+function goBack() { uni.navigateTo({ url: '/pages/index/index' }); }
 
 function openLibrary() { uni.navigateTo({ url: '/pages/dice/library' }); }
 

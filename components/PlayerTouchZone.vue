@@ -14,7 +14,7 @@
       :key="touch.id"
       class="touch-dot"
       :class="[touch.state]"
-      :style="{ left: touch.x + 'px', top: touch.y + 'px' }"
+      :style="dotStyle(touch)"
     >
       <view v-if="mode === 'sort' && touch.state === 'revealed'" class="sort-badge">
         <text class="sort-num">{{ touch.order }}</text>
@@ -79,6 +79,13 @@ function onTouchEnd(e) {
     return ti.state === 'revealed' || ti.state === 'fading';
   });
   emit('touchCountChange', touches.value.length);
+  if (touches.value.length === 0) {
+    // All fingers lifted before reveal — cancel countdown
+    clearInterval(timerId);
+    timerText.value = '';
+    countdown.value = 3;
+    return;
+  }
   resetTimer();
 }
 
@@ -97,10 +104,27 @@ function resetTimer() {
   }, 100);
 }
 
+function dotStyle(touch) {
+  const base = { left: touch.x + 'px', top: touch.y + 'px' };
+  if (props.mode === 'group' && touch.state === 'revealed' && touch.color) {
+    base.background = `radial-gradient(circle, ${touch.color}, ${touch.color}dd)`;
+    base.boxShadow = `0 0 14px ${touch.color}88`;
+  }
+  return base;
+}
+
 function reveal() {
-  revealed = true;
-  timerText.value = '';
   clearInterval(timerId);
+  timerText.value = '';
+
+  // Edge case: all fingers lifted before countdown ended
+  if (touches.value.length === 0) {
+    revealed = false;
+    countdown.value = 3;
+    return;
+  }
+
+  revealed = true;
 
   if (props.mode === 'draw') {
     const winner = Math.floor(Math.random() * touches.value.length);
