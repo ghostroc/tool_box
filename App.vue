@@ -1,11 +1,9 @@
-<script>
-export default {
-  onLaunch() {},
-};
+<script setup>
+import { onLaunch } from '@dcloudio/uni-app';
+onLaunch(() => {});
 </script>
 
 <style>
-/* Global warm board game theme variables */
 page {
   --color-felt: #3e5c3e;
   --color-felt-dark: #2d4a2d;

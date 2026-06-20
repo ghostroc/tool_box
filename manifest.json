@@ -1,7 +1,7 @@
 {
   "name": "工具箱",
-  "appid": "__UNI__TOOLBOX",
-  "description": "多端工具箱 - 骰子、转盘、玩家工具",
+  "appid": "__UNI__TEST",
+  "description": "多端工具箱",
   "versionName": "1.0.0",
   "versionCode": "100",
   "transformPx": true,

@@ -7,6 +7,54 @@
         "navigationBarBackgroundColor": "#2d4a2d",
         "navigationBarTextStyle": "white"
       }
+    },
+    {
+      "path": "pages/dice/index",
+      "style": {
+        "navigationBarTitleText": "骰子",
+        "navigationBarBackgroundColor": "#2d4a2d",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/dice/library",
+      "style": {
+        "navigationBarTitleText": "骰子库",
+        "navigationBarBackgroundColor": "#2d4a2d",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/wheel/index",
+      "style": {
+        "navigationBarTitleText": "转盘",
+        "navigationBarBackgroundColor": "#2d4a2d",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/wheel/edit",
+      "style": {
+        "navigationBarTitleText": "编辑转盘",
+        "navigationBarBackgroundColor": "#2d4a2d",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/wheel/templates",
+      "style": {
+        "navigationBarTitleText": "模板库",
+        "navigationBarBackgroundColor": "#2d4a2d",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/players/index",
+      "style": {
+        "navigationBarTitleText": "玩家工具",
+        "navigationBarBackgroundColor": "#2d4a2d",
+        "navigationBarTextStyle": "white"
+      }
     }
   ],
   "globalStyle": {
