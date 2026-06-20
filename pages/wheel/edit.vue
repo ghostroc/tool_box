@@ -8,10 +8,10 @@
 
     <view class="section">
       <text class="section-title">选项</text>
-      <view v-for="(opt, i) in options" :key="i" class="option-row">
+      <view v-for="(opt, i) in options" :key="opt.uid || i" class="option-row">
         <view class="color-dot" :style="{ backgroundColor: colors[i % colors.length] }"></view>
         <input
-          v-model="options[i]"
+          v-model="opt.text"
           class="option-input"
           :placeholder="'选项 ' + (i + 1)"
         />
@@ -67,11 +67,15 @@ function loadData() {
     options: ['火锅', '烧烤', '日料', '川菜', '意面'],
     colors: ['#e74c3c', '#f1c40f', '#3498db'],
   });
-  options.value = [...current.options];
+  // Normalize options to { uid, text } objects
+  const raw = current.options || [];
+  options.value = raw.map((o, i) => typeof o === 'string' ? { uid: i + 1, text: o } : o);
+  nextOptId = options.value.length + 1;
   colors.value = [...current.colors];
 }
 
-function addOption() { options.value.push(''); }
+let nextOptId = 1;
+function addOption() { options.value.push({ uid: nextOptId++, text: '' }); }
 function removeOption(i) { options.value.splice(i, 1); }
 function addColor() { colors.value.push('#95a5a6'); }
 
@@ -80,9 +84,9 @@ function applyColor(color) {
 }
 
 function saveAndBack() {
-  const filtered = options.value.filter(o => o.trim() !== '');
+  const texts = options.value.map(o => (typeof o === 'string' ? o : o.text).trim()).filter(Boolean);
   save('wheel_current', {
-    options: filtered.length > 0 ? filtered : ['选项1', '选项2'],
+    options: texts.length > 0 ? texts : ['选项1', '选项2'],
     colors: colors.value,
   });
   uni.navigateBack();

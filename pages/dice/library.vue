@@ -14,12 +14,16 @@
           :key="d.id"
           class="dice-item"
           :class="{ selected: isSelected(d.id) }"
-          @click="toggleDice(d)"
         >
-          <view class="dice-tag">{{ d.name }}</view>
-          <text class="dice-info">{{ d.faces }}面 · {{ getMaterialName(d.material) }}</text>
-          <view v-if="countOf(d.id) > 0" class="dice-count-badge">
-            <text>{{ countOf(d.id) }}</text>
+          <view class="dice-tag" @click="toggleDice(d)">{{ d.name }}</view>
+          <text class="dice-info" @click="toggleDice(d)">{{ d.faces }}面 · {{ getMaterialName(d.material) }}</text>
+          <view v-if="countOf(d.id) > 0" class="dice-count-controls">
+            <view class="count-btn" @click.stop="decreaseDice(d)">−</view>
+            <text class="count-num">{{ countOf(d.id) }}</text>
+            <view class="count-btn" @click.stop="toggleDice(d)">+</view>
+          </view>
+          <view v-else class="dice-add-btn" @click.stop="toggleDice(d)">
+            <text>+</text>
           </view>
         </view>
       </view>
@@ -33,10 +37,17 @@
           :key="d.id"
           class="dice-item"
           :class="{ selected: isSelected(d.id) }"
-          @click="toggleDice(d)"
         >
-          <view class="dice-tag">{{ d.name }}</view>
-          <text class="dice-info">{{ d.faces }}面 · {{ getMaterialName(d.material) }}</text>
+          <view class="dice-tag" @click="toggleDice(d)">{{ d.name }}</view>
+          <text class="dice-info" @click="toggleDice(d)">{{ d.faces }}面 · {{ getMaterialName(d.material) }}</text>
+          <view v-if="countOf(d.id) > 0" class="dice-count-controls">
+            <view class="count-btn" @click.stop="decreaseDice(d)">−</view>
+            <text class="count-num">{{ countOf(d.id) }}</text>
+            <view class="count-btn" @click.stop="toggleDice(d)">+</view>
+          </view>
+          <view v-else class="dice-add-btn" @click.stop="toggleDice(d)">
+            <text>+</text>
+          </view>
           <text class="delete-icon" @click.stop="removeCustom(d.id)">🗑️</text>
         </view>
       </view>
@@ -108,15 +119,31 @@ function toggleDice(dice) {
   }
   save('dice_current', combo);
   selectedIds.value = combo.dice.map(d => d.id);
+  refreshCombo();
+}
+
+function decreaseDice(dice) {
+  const combo = load('dice_current', { dice: [] }) || { dice: [] };
+  const idx = combo.dice.findIndex(dc => dc.id === dice.id);
+  if (idx >= 0) {
+    combo.dice[idx].count--;
+    if (combo.dice[idx].count <= 0) {
+      combo.dice.splice(idx, 1);
+    }
+  }
+  save('dice_current', combo);
+  selectedIds.value = combo.dice.map(d => d.id);
+  refreshCombo();
 }
 
 function addCustom() { showAddForm.value = true; }
 
 function saveCustom() {
+  const faceCount = Math.max(2, Math.min(100, parseInt(newDice.value.faces) || 6));
   const dice = {
-    id: 'custom-' + Date.now(),
-    name: newDice.value.name || 'D' + newDice.value.faces,
-    faces: newDice.value.faces || 6,
+    id: 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    name: newDice.value.name || 'D' + faceCount,
+    faces: faceCount,
     material: newDice.value.material,
     isPreset: false,
   };
@@ -142,8 +169,14 @@ function getMaterialName(id) {
   return (MATERIALS.find(m => m.id === id) || {}).name || '木质';
 }
 
+const comboData = ref(load('dice_current', { dice: [] }));
+
+function refreshCombo() {
+  comboData.value = load('dice_current', { dice: [] });
+}
+
 const selectedSummary = computed(() => {
-  const combo = load('dice_current', { dice: [] });
+  const combo = comboData.value; // reactive dependency
   return (combo.dice || []).map(dc => {
     const def = allDice.value.find(d => d.id === dc.id);
     return def ? `${def.name} x${dc.count}` : '';
@@ -202,17 +235,41 @@ onMounted(loadData);
   font-weight: bold;
 }
 .dice-info { font-size: 11px; color: var(--color-text-dim); flex: 1; }
-.dice-count-badge {
+.dice-count-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.count-btn {
   width: 24px;
   height: 24px;
-  background: var(--color-felt-dark);
+  background: rgba(196,169,125,0.2);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 16px;
   color: var(--color-wood);
   border: 1px solid var(--color-wood);
+}
+.count-num {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--color-wood);
+  min-width: 16px;
+  text-align: center;
+}
+.dice-add-btn {
+  width: 28px;
+  height: 28px;
+  background: var(--color-wood);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #2d1f0a;
+  font-weight: bold;
 }
 .delete-icon { font-size: 16px; padding: 4px; }
 

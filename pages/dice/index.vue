@@ -48,6 +48,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
+import { onShow } from '@dcloudio/uni-app';
 import DiceCube from '@/components/DiceCube.vue';
 import { load, save } from '@/utils/storage.js';
 import { MATERIALS, PRESET_DICE, DEFAULT_DICE_COMBO } from '@/utils/dice-presets.js';
@@ -57,7 +58,8 @@ const activeDice = ref([]);
 const rolling = ref(false);
 const lastResult = ref(null);
 const detailText = ref('');
-let accelWatchId = null;
+let accelCallback = null;
+let rollTimer = null;
 
 function loadCombo() {
   const combo = load('dice_current', { dice: DEFAULT_DICE_COMBO });
@@ -92,7 +94,8 @@ function roll() {
     }
   });
 
-  setTimeout(() => {
+  clearTimeout(rollTimer);
+  rollTimer = setTimeout(() => {
     rolling.value = false;
     stopDiceShake();
     lastResult.value = total;
@@ -105,19 +108,24 @@ function onSwipe(e) {
 }
 
 function startAccel() {
-  accelWatchId = uni.onAccelerometerChange((res) => {
-    const mag = Math.sqrt(res.x * res.x + res.y * res.y + res.z * res.z);
-    if (mag > 1.5) {
+  accelCallback = (res) => {
+    // Use accelerationIncludingGravity if available, fallback to acceleration
+    const data = res.acceleration || res;
+    const mag = Math.sqrt(data.x * data.x + data.y * data.y + data.z * data.z);
+    // m/s²: gravity ~9.8, shake typically 15+
+    if (mag > 15) {
       roll();
     }
-  });
+  };
+  uni.onAccelerometerChange(accelCallback);
 }
 
 function stopAccel() {
-  if (accelWatchId) {
-    uni.offAccelerometerChange(accelWatchId);
-    accelWatchId = null;
+  if (accelCallback) {
+    uni.offAccelerometerChange(accelCallback);
+    accelCallback = null;
   }
+  clearTimeout(rollTimer);
 }
 
 function goBack() { uni.navigateBack(); }
@@ -129,9 +137,15 @@ onMounted(() => {
   startAccel();
 });
 
+// Fix #10: reload data when returning from sub-pages
+onShow(() => {
+  loadCombo();
+});
+
 onUnmounted(() => {
   stopAccel();
   stopDiceShake();
+  clearTimeout(rollTimer);
 });
 </script>
 

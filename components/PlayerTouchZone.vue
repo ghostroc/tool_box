@@ -10,8 +10,8 @@
       <text class="hint-text">多人按住屏幕任意位置</text>
     </view>
     <view
-      v-for="(touch, idx) in touches"
-      :key="idx"
+      v-for="touch in touches"
+      :key="touch.id"
       class="touch-dot"
       :class="[touch.state]"
       :style="{ left: touch.x + 'px', top: touch.y + 'px' }"
@@ -39,8 +39,11 @@ const touches = ref([]);
 let timerId = null;
 const countdown = ref(3);
 const timerText = ref('');
+let revealed = false;
 
 function onTouchStart(e) {
+  if (revealed) return;
+
   const newTouches = [];
   for (const t of e.touches) {
     const exists = touches.value.find(ti => ti.id === t.identifier);
@@ -95,6 +98,10 @@ function resetTimer() {
 }
 
 function reveal() {
+  revealed = true;
+  timerText.value = '';
+  clearInterval(timerId);
+
   if (props.mode === 'draw') {
     const winner = Math.floor(Math.random() * touches.value.length);
     touches.value.forEach((t, i) => {

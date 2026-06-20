@@ -64,7 +64,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
+import { onShow } from '@dcloudio/uni-app';
 import WheelCanvas from '@/components/WheelCanvas.vue';
 import { load, save } from '@/utils/storage.js';
 import { playWheelTick, stopWheelTick } from '@/utils/sound.js';
@@ -78,6 +79,7 @@ const spinning = ref(false);
 const result = ref('');
 const history = ref([]);
 const showHistory = ref(false);
+let spinTimer = null;
 
 function loadData() {
   const current = load('wheel_current', {
@@ -95,7 +97,8 @@ function spin() {
   playWheelTick();
 
   const duration = 2000 + Math.random() * 2000;
-  setTimeout(() => {
+  clearTimeout(spinTimer);
+  spinTimer = setTimeout(() => {
     const idx = Math.floor(Math.random() * currentOptions.value.length);
     result.value = currentOptions.value[idx];
     spinning.value = false;
@@ -123,6 +126,16 @@ function formatTime(ts) {
 function goBack() { uni.navigateBack(); }
 
 onMounted(loadData);
+
+// Fix #10: reload data when returning from sub-pages
+onShow(() => {
+  loadData();
+});
+
+onUnmounted(() => {
+  clearTimeout(spinTimer);
+  stopWheelTick();
+});
 </script>
 
 <style scoped>

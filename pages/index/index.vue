@@ -39,11 +39,15 @@ const tools = ref([
 
 const sortedTools = computed(() => {
   const orderData = load('tool_order', []);
+  const now = Date.now();
   return tools.value.slice().sort((a, b) => {
     const oa = orderData.find(o => o.id === a.id) || { useCount: 0, lastUsed: 0 };
     const ob = orderData.find(o => o.id === b.id) || { useCount: 0, lastUsed: 0 };
-    const sa = oa.useCount * 0.7 + oa.lastUsed * 0.3;
-    const sb = ob.useCount * 0.7 + ob.lastUsed * 0.3;
+    // Normalize: hours since last use, capped. Recent + frequent = higher score.
+    const hoursA = oa.lastUsed ? (now - oa.lastUsed) / 3600000 : Infinity;
+    const hoursB = ob.lastUsed ? (now - ob.lastUsed) / 3600000 : Infinity;
+    const sa = oa.useCount * 0.7 + Math.max(0, 100 - hoursA) * 0.3;
+    const sb = ob.useCount * 0.7 + Math.max(0, 100 - hoursB) * 0.3;
     return sb - sa;
   });
 });

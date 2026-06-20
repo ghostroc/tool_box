@@ -1,5 +1,6 @@
 .worktrees/
 .superpowers/
+src/
 node_modules/
 dist/
 *.local
