@@ -3,12 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>工具箱</title>
+    <title>百宝箱</title>
     <style>
-      html, body {
+      html, body, #app {
         margin: 0;
         padding: 0;
         height: 100%;
+        background: #0a0a0a;
+      }
+      uni-app, uni-page, uni-page-wrapper, uni-page-body {
+        display: block !important;
+        min-height: 100%;
+        background: #0a0a0a;
+      }
+      uni-page-head, uni-page-head > div, uni-tab-bar, .uni-placeholder {
+        display: none !important;
       }
     </style>
   </head>
@@ -29,9 +38,9 @@
         window.__uniConfig = {
           pages: pages.map(function (p) { return p.path; }),
           globalStyle: {
-            navigationBarBackgroundColor: '#2d4a2d',
+            navigationBarBackgroundColor: '#0a0a0a',
             navigationBarTextStyle: 'white',
-            backgroundColor: '#3e5c3e',
+            backgroundColor: '#0a0a0a',
             backgroundTextStyle: 'light',
           },
           router: { base: '/', mode: 'hash', strict: false, assets: '/' },

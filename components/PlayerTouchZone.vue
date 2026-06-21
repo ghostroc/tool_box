@@ -1,14 +1,13 @@
 <template>
   <view
     class="touch-zone"
-    @touchstart="onTouchStart"
-    @touchmove="onTouchMove"
-    @touchend="onTouchEnd"
+    @touchstart.prevent="onTouchStart"
+    @touchmove.prevent="onTouchMove"
+    @touchend.prevent="onTouchEnd"
+    @mousedown.prevent="onMouseDown"
+    @mousemove.prevent="onMouseMove"
+    @mouseup.prevent="onMouseUp"
   >
-    <view v-if="touches.length === 0" class="touch-hint">
-      <text class="hint-icon">👆</text>
-      <text class="hint-text">多人按住屏幕任意位置</text>
-    </view>
     <view
       v-for="touch in touches"
       :key="touch.id"
@@ -21,7 +20,7 @@
       </view>
     </view>
     <view v-if="touches.length > 0" class="timer-bar">
-      <text class="timer-text">{{ touches.length }} 人 · {{ timerText }}</text>
+      <text class="timer-text">{{ touches.length }} 人</text>
     </view>
   </view>
 </template>
@@ -37,19 +36,20 @@ const emit = defineEmits(['touchCountChange']);
 
 const touches = ref([]);
 let timerId = null;
-const countdown = ref(3);
-const timerText = ref('');
+const countdown = ref(2);
 let revealed = false;
+let nextId = 0;
+
+// ---- Touch events (mobile) ----
 
 function onTouchStart(e) {
-  if (revealed) return;
-
+  if (revealed) { resetAll(); return; }
   const newTouches = [];
   for (const t of e.touches) {
-    const exists = touches.value.find(ti => ti.id === t.identifier);
+    const exists = touches.value.find(ti => ti.id === 't' + t.identifier);
     if (!exists) {
       newTouches.push({
-        id: t.identifier,
+        id: 't' + t.identifier,
         x: t.x - 18,
         y: t.y - 18,
         state: 'active',
@@ -63,7 +63,7 @@ function onTouchStart(e) {
 
 function onTouchMove(e) {
   for (const t of e.touches) {
-    const dot = touches.value.find(ti => ti.id === t.identifier);
+    const dot = touches.value.find(ti => ti.id === 't' + t.identifier);
     if (dot) {
       dot.x = t.x - 18;
       dot.y = t.y - 18;
@@ -73,30 +73,78 @@ function onTouchMove(e) {
 
 function onTouchEnd(e) {
   const ids = new Set();
-  for (const t of e.touches) ids.add(t.identifier);
+  for (const t of e.touches) ids.add('t' + t.identifier);
   touches.value = touches.value.filter(ti => {
     if (ids.has(ti.id)) return true;
     return ti.state === 'revealed' || ti.state === 'fading';
   });
   emit('touchCountChange', touches.value.length);
   if (touches.value.length === 0) {
-    // All fingers lifted before reveal — cancel countdown
     clearInterval(timerId);
-    timerText.value = '';
-    countdown.value = 3;
+    countdown.value = 2;
     return;
   }
   resetTimer();
 }
 
+// ---- Mouse events (desktop dev) ----
+
+let mouseDown = false;
+
+function onMouseDown(e) {
+  if (revealed) { resetAll(); return; }
+  const id = 'm' + nextId++;
+  // Offset to center the dot on cursor
+  touches.value.push({
+    id,
+    x: e.offsetX - 18,
+    y: e.offsetY - 18,
+    state: 'active',
+  });
+  emit('touchCountChange', touches.value.length);
+  mouseDown = true;
+  resetTimer();
+}
+
+function onMouseMove(e) {
+  if (!mouseDown) return;
+  // Move the last mouse dot
+  const last = touches.value[touches.value.length - 1];
+  if (last && last.id.startsWith('m')) {
+    last.x = e.offsetX - 18;
+    last.y = e.offsetY - 18;
+  }
+}
+
+function onMouseUp() {
+  mouseDown = false;
+  // Remove the last mouse dot that was being dragged
+  const last = touches.value[touches.value.length - 1];
+  if (last && last.id.startsWith('m') && last.state === 'active') {
+    // Keep it — let the countdown proceed. Only remove if revealed.
+  }
+  // Don't remove on mouseup — let countdown handle it
+  if (touches.value.length === 0) {
+    clearInterval(timerId);
+    countdown.value = 2;
+  }
+}
+
+function resetAll() {
+  clearInterval(timerId);
+  touches.value = [];
+  revealed = false;
+  countdown.value = 2;
+  emit('touchCountChange', 0);
+}
+
+// ---- Timer & reveal ----
+
 function resetTimer() {
   clearInterval(timerId);
-  countdown.value = 3;
-  timerText.value = '';
-  timerId = setInterval(() => {
+  countdown.value = 2;
+    timerId = setInterval(() => {
     countdown.value -= 0.1;
-    const s = Math.max(0, countdown.value).toFixed(1);
-    timerText.value = `${s}s 后揭晓`;
     if (countdown.value <= 0) {
       clearInterval(timerId);
       reveal();
@@ -115,12 +163,10 @@ function dotStyle(touch) {
 
 function reveal() {
   clearInterval(timerId);
-  timerText.value = '';
-
-  // Edge case: all fingers lifted before countdown ended
+  
   if (touches.value.length === 0) {
     revealed = false;
-    countdown.value = 3;
+    countdown.value = 2;
     return;
   }
 
@@ -132,8 +178,16 @@ function reveal() {
       t.state = i === winner ? 'revealed' : 'fading';
     });
   } else if (props.mode === 'group') {
-    touches.value.forEach(t => {
-      t.color = Math.random() > 0.5 ? '#e74c3c' : '#3498db';
+    const n = touches.value.length;
+    const half = Math.floor(n / 2);
+    // Randomly assign half to red, rest to blue
+    const indices = Array.from({ length: n }, (_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    touches.value.forEach((t, i) => {
+      t.color = indices[i] < half ? '#e74c3c' : '#3498db';
       t.state = 'revealed';
     });
   } else if (props.mode === 'sort') {
@@ -158,22 +212,15 @@ onUnmounted(() => {
 .touch-zone {
   position: relative;
   width: 100%;
-  height: 280px;
-  background: rgba(0, 0, 0, 0.25);
+  flex: 1;
+  min-height: 200px;
+  background: rgba(255, 255, 255, 0.04);
   border-radius: 14px;
   border: 2px dashed rgba(255, 255, 255, 0.1);
   overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.touch-hint {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-}
-.hint-icon { font-size: 32px; display: block; margin-bottom: 8px; }
-.hint-text { font-size: 13px; color: var(--color-text-dim); }
-
 .touch-dot {
   position: absolute;
   width: 36px;
@@ -196,16 +243,15 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  border: 3px solid var(--color-gold);
-  background: rgba(196, 169, 125, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .sort-num {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: bold;
-  color: var(--color-text);
+  color: #fff;
+  text-shadow: 0 0 8px rgba(0,0,0,0.8), 0 1px 3px rgba(0,0,0,0.6);
 }
 
 .timer-bar {

@@ -1,7 +1,7 @@
 <template>
   <view class="players-page">
     <view class="top-bar">
-      <text class="back-btn" @click="goBack">← 工具箱</text>
+      <text class="back-btn" @click="goBack">← 百宝箱</text>
       <text class="page-title">玩家工具</text>
       <view></view>
     </view>
@@ -24,14 +24,6 @@
       @touchCountChange="count = $event"
     />
 
-    <view class="mode-hint">
-      <text class="hint-title">{{ currentModeDef.icon }} {{ currentModeDef.label }}</text>
-      <text class="hint-desc">{{ currentModeDef.revealHint }}</text>
-    </view>
-
-    <view class="reset-btn" @click="resetZone">
-      <text>↻ 重新开始</text>
-    </view>
   </view>
 </template>
 
@@ -65,15 +57,18 @@ function goBack() { uni.navigateTo({ url: '/pages/index/index' }); }
 
 <style scoped>
 .players-page {
-  min-height: 100%;
+  min-height: 100vh;
   padding: 16px;
-  background: linear-gradient(180deg, #3e5c3e 0%, #2d4a2d 100%);
+  padding-bottom: 24px;
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
 }
 .top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 .back-btn { font-size: 12px; color: var(--color-text-dim); }
 .page-title { font-size: 13px; color: var(--color-wood); letter-spacing: 1px; }
@@ -82,15 +77,15 @@ function goBack() { uni.navigateTo({ url: '/pages/index/index' }); }
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 .mode-tab {
-  padding: 10px;
+  padding: 8px 6px;
   background: rgba(255,255,255,0.06);
   border-radius: 10px;
   text-align: center;
   color: var(--color-text-dim);
-  font-size: 13px;
+  font-size: 12px;
   border: 1px solid transparent;
 }
 .mode-tab.active {
@@ -99,18 +94,4 @@ function goBack() { uni.navigateTo({ url: '/pages/index/index' }); }
   font-weight: bold;
 }
 
-.mode-hint {
-  text-align: center;
-  margin-top: 12px;
-}
-.hint-title { font-size: 14px; color: var(--color-wood); display: block; }
-.hint-desc { font-size: 10px; color: var(--color-text-muted); display: block; margin-top: 4px; }
-
-.reset-btn {
-  text-align: center;
-  margin-top: 16px;
-  padding: 10px;
-  color: var(--color-text-dim);
-  font-size: 13px;
-}
 </style>

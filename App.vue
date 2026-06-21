@@ -8,26 +8,38 @@ onLaunch(() => {});
 </script>
 
 <style>
-/* :root ensures CSS variables are inherited everywhere (uni-app H5 uses <uni-page>, not <page>) */
+/* Dark theme token system — black background, warm gold accents */
 :root, page, uni-page {
-  --color-felt: #3e5c3e;
-  --color-felt-dark: #2d4a2d;
-  --color-wood: #c4a97d;
-  --color-wood-dark: #a08060;
-  --color-wood-light: #f5e6d3;
-  --color-text: #f5e6d3;
-  --color-text-dim: #b89b7b;
-  --color-text-muted: #8b7b6b;
-  --color-card-bg: rgba(255, 255, 255, 0.06);
-  --color-border: #5c4332;
-  --color-gold: #c4a97d;
+  --color-bg: #121212;
+  --color-bg-dark: #0a0a0a;
+  --color-surface: rgba(255, 255, 255, 0.04);
+  --color-border: #2a2a2a;
+  --color-accent: #d4a574;
+  --color-accent-dark: #b8894e;
+  --color-accent-light: #f0e8d8;
+  --color-text: #e8e0d5;
+  --color-text-dim: #9a8e80;
+  --color-text-muted: #5a5045;
+  /* Keep old var names for backward compat */
+  --color-felt: var(--color-bg);
+  --color-felt-dark: var(--color-bg-dark);
+  --color-wood: var(--color-accent);
+  --color-wood-dark: var(--color-accent-dark);
+  --color-wood-light: var(--color-accent-light);
+  --color-card-bg: var(--color-surface);
+  --color-gold: var(--color-accent);
 }
 
-page, uni-page, body {
-  background-color: var(--color-felt);
+html, page, uni-page, uni-app, body, #app, uni-page-body, uni-page-wrapper {
+  background-color: var(--color-bg-dark);
   color: var(--color-text);
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
   margin: 0;
   padding: 0;
+}
+uni-page-head, uni-page-head > div, uni-tab-bar, .uni-placeholder {
+  display: none !important;
+  height: 0 !important;
+  background: transparent !important;
 }
 </style>

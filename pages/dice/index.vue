@@ -1,22 +1,18 @@
 <template>
   <view class="dice-page">
     <view class="top-bar">
-      <text class="back-btn" @click="goBack">← 工具箱</text>
+      <text class="back-btn" @click="goBack">← 百宝箱</text>
       <text class="page-title">骰子</text>
-      <view class="library-btn" @click="openLibrary">
-        <view class="dice-stack-icon">
-          <view class="ds-back"><text>3</text></view>
-          <view class="ds-front"><text>6</text></view>
-        </view>
-      </view>
+      <view></view>
     </view>
 
-    <view class="dice-area" @touchmove="onSwipe">
-      <view v-for="(d, idx) in activeDice" :key="idx" class="dice-slot">
+    <view class="dice-area" @click="roll">
+      <view v-for="d in activeDice" :key="d.uid" class="dice-slot">
         <DiceCube
           :faces="getFaces(d.faces)"
           :size="60"
           :rolling="rolling"
+          :result="d.result || 0"
           :material="getMaterial(d.material)"
         />
       </view>
@@ -30,14 +26,6 @@
       <text class="sum-label">总点数</text>
       <text class="sum-value">{{ lastResult }}</text>
       <text class="sum-detail">{{ detailText }}</text>
-    </view>
-
-    <view class="roll-hint">
-      <text class="hint-icon">📳</text>
-      <text class="hint-text">摇晃手机</text>
-      <text class="hint-divider">·</text>
-      <text class="hint-icon">👆</text>
-      <text class="hint-text">滑动屏幕</text>
     </view>
 
     <view class="config-entry" @click="openLibrary">
@@ -64,10 +52,15 @@ let rollTimer = null;
 function loadCombo() {
   const combo = load('dice_current', { dice: DEFAULT_DICE_COMBO });
   const library = load('dice_library', PRESET_DICE);
-  activeDice.value = combo.dice.map(dc => {
+  // Expand: each die with count>1 becomes multiple individual dice
+  activeDice.value = combo.dice.flatMap(dc => {
     const def = library.find(d => d.id === dc.id);
-    return def ? { ...def, count: dc.count } : null;
-  }).filter(Boolean);
+    if (!def) return [];
+    return Array.from({ length: dc.count }, (_, i) => ({
+      ...def,
+      uid: `${dc.id}_${i}`,
+    }));
+  });
 }
 
 function getFaces(facesCount) {
@@ -86,12 +79,11 @@ function roll() {
   let total = 0;
   const details = [];
 
+  // Roll each die and store individual results
   activeDice.value.forEach(d => {
-    for (let i = 0; i < d.count; i++) {
-      const result = Math.floor(Math.random() * d.faces) + 1;
-      total += result;
-      details.push(`${d.name}: ${result}`);
-    }
+    d.result = Math.floor(Math.random() * d.faces) + 1;
+    total += d.result;
+    details.push(`${d.name}: ${d.result}`);
   });
 
   clearTimeout(rollTimer);
@@ -101,10 +93,6 @@ function roll() {
     lastResult.value = total;
     detailText.value = details.join(' · ');
   }, 800);
-}
-
-function onSwipe(e) {
-  roll();
 }
 
 function startAccel() {
@@ -151,9 +139,9 @@ onUnmounted(() => {
 
 <style scoped>
 .dice-page {
-  min-height: 100%;
+  min-height: 100vh;
   padding: 16px;
-  background: linear-gradient(180deg, #3e5c3e 0%, #2d4a2d 100%);
+  background: var(--color-bg);
   display: flex;
   flex-direction: column;
 }
@@ -161,43 +149,18 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 .back-btn { font-size: 12px; color: var(--color-text-dim); }
 .page-title { font-size: 13px; color: var(--color-wood); letter-spacing: 1px; }
-
-.dice-stack-icon {
-  position: relative;
-  width: 32px;
-  height: 36px;
-}
-.ds-back {
-  position: absolute;
-  bottom: 0; left: 2px;
-  width: 24px; height: 24px;
-  background: linear-gradient(135deg, #b8956a, #8b6914);
-  border-radius: 5px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 10px; font-weight: bold; color: #f5e6d3;
-}
-.ds-front {
-  position: absolute;
-  top: 0; right: 2px;
-  width: 24px; height: 24px;
-  background: linear-gradient(135deg, #f5e6d3, #d4a574);
-  border-radius: 5px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 10px; font-weight: bold; color: #2d1f0a;
-}
 
 .dice-area {
   flex: 1;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: center;
-  gap: 16px;
-  min-height: 200px;
+  align-content: center;
+  gap: 6px 20px;
 }
 .dice-slot {
   width: 70px;
@@ -212,7 +175,7 @@ onUnmounted(() => {
 
 .sum-display {
   text-align: center;
-  margin: 16px 0;
+  margin-bottom: 12px;
 }
 .sum-label { font-size: 11px; color: var(--color-text-dim); display: block; }
 .sum-value {
@@ -223,21 +186,6 @@ onUnmounted(() => {
   display: block;
 }
 .sum-detail { font-size: 10px; color: var(--color-text-muted); display: block; margin-top: 4px; }
-
-.roll-hint {
-  text-align: center;
-  padding: 14px;
-  background: rgba(0,0,0,0.12);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.hint-icon { font-size: 18px; }
-.hint-text { font-size: 12px; color: var(--color-text-dim); }
-.hint-divider { color: var(--color-text-muted); }
 
 .config-entry {
   text-align: center;

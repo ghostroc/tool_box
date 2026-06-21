@@ -29,7 +29,7 @@ export default defineConfig({
     __UNI_FEATURE_LEFTWINDOW__: false,
     __UNI_FEATURE_RIGHTWINDOW__: false,
     __UNI_FEATURE_RESPONSIVE__: false,
-    __UNI_FEATURE_NAVIGATIONBAR__: true,
+    __UNI_FEATURE_NAVIGATIONBAR__: false,
     __UNI_FEATURE_PULL_DOWN_REFRESH__: false,
     __UNI_FEATURE_NAVIGATIONBAR_BUTTONS__: false,
     __UNI_FEATURE_NAVIGATIONBAR_SEARCHINPUT__: false,

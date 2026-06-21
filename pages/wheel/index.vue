@@ -1,7 +1,7 @@
 <template>
   <view class="wheel-page">
     <view class="top-bar">
-      <text class="back-btn" @click="goBack">← 工具箱</text>
+      <text class="back-btn" @click="goBack">← 百宝箱</text>
       <text class="page-title">转盘</text>
       <view class="top-actions">
         <text class="action-btn" @click="openTemplates">📋 模板</text>
@@ -120,9 +120,11 @@ onUnmounted(() => {
 
 <style scoped>
 .wheel-page {
-  min-height: 100%;
+  min-height: 100vh;
   padding: 16px;
-  background: linear-gradient(180deg, #3e5c3e 0%, #2d4a2d 100%);
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
 }
 .top-bar {
   display: flex;
@@ -135,13 +137,13 @@ onUnmounted(() => {
 .top-actions { display: flex; gap: 12px; }
 .action-btn { font-size: 10px; color: var(--color-text-dim); }
 
-.wheel-container { display: flex; justify-content: center; margin: 16px 0; }
+.wheel-container { flex: 1; display: flex; justify-content: center; align-items: center; margin: 8px 0; }
 
 .wheel-actions {
   display: flex;
   justify-content: center;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 .btn-spin {
   padding: 10px 32px;

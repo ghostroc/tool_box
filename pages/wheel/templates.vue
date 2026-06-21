@@ -92,9 +92,9 @@ loadTemplates();
 
 <style scoped>
 .templates-page {
-  min-height: 100%;
+  min-height: 100vh;
   padding: 16px;
-  background: linear-gradient(180deg, #3e5c3e 0%, #2d4a2d 100%);
+  background: var(--color-bg);
 }
 .top-bar {
   display: flex;

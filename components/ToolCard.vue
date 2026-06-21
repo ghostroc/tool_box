@@ -23,7 +23,6 @@
     </view>
     <view class="tool-card__body">
       <text class="tool-card__title">{{ title }}</text>
-      <text class="tool-card__desc">{{ description }}</text>
     </view>
   </view>
 </template>
@@ -32,7 +31,6 @@
 const props = defineProps({
   icon: { type: String, required: true },
   title: { type: String, required: true },
-  description: { type: String, required: true },
   active: { type: Boolean, default: false },
 });
 
@@ -105,10 +103,10 @@ function handleClick() {
 .dice-num {
   font-size: 12px;
   font-weight: bold;
-  color: #2d1f0a;
+  color: #3a2a10;
 }
 .dice-front .dice-num {
-  color: #2d1f0a;
+  color: #3a2a10;
 }
 .dice-back .dice-num {
   color: #f5e6d3;
@@ -159,10 +157,5 @@ function handleClick() {
   color: var(--color-text);
   display: block;
   margin-bottom: 4px;
-}
-.tool-card__desc {
-  font-size: 11px;
-  color: var(--color-text-dim);
-  display: block;
 }
 </style>

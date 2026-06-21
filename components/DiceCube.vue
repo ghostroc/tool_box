@@ -1,20 +1,13 @@
 <template>
   <view class="dice-cube-container" :style="containerStyle">
-    <view class="dice-cube" :class="{ rolling: rolling }" :style="cubeStyle">
-      <view
-        v-for="(face, idx) in faces"
-        :key="idx"
-        class="face"
-        :style="getFaceTransform(idx)"
-      >
-        <text>{{ face }}</text>
-      </view>
+    <view class="dice-face" :class="{ rolling: rolling }" :style="faceStyle">
+      <text class="dice-num">{{ displayFace }}</text>
     </view>
   </view>
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { ref, watch } from 'vue';
 
 const props = defineProps({
   faces: {
@@ -23,80 +16,61 @@ const props = defineProps({
   },
   size: { type: Number, default: 64 },
   rolling: { type: Boolean, default: false },
+  result: { type: Number, default: 0 },
   material: { type: Object, default: () => ({ color1: '#f5e6d3', color2: '#d4a574' }) },
 });
 
-const halfSize = computed(() => props.size / 2);
-const tz = computed(() => `${halfSize.value}px`);
+const displayFace = ref(props.faces[0]);
+let cycleTimer = null;
 
-const containerStyle = computed(() => ({
-  width: `${props.size}px`,
-  height: `${props.size}px`,
-}));
-
-const cubeStyle = computed(() => ({
-  width: `${props.size}px`,
-  height: `${props.size}px`,
-}));
-
-function getFaceTransform(idx) {
-  const count = props.faces.length;
-  const angle = (360 / count) * idx;
-  const style = {
-    width: `${props.size}px`,
-    height: `${props.size}px`,
-    backgroundColor: props.material.color1,
-    backgroundImage: `linear-gradient(135deg, ${props.material.color1}, ${props.material.color2})`,
-    color: '#2d1f0a',
-  };
-  if (count === 6) {
-    // Standard cube layout
-    const transforms = [
-      `translateZ(${tz.value})`,
-      `rotateY(180deg) translateZ(${tz.value})`,
-      `rotateY(90deg) translateZ(${tz.value})`,
-      `rotateY(-90deg) translateZ(${tz.value})`,
-      `rotateX(90deg) translateZ(${tz.value})`,
-      `rotateX(-90deg) translateZ(${tz.value})`,
-    ];
-    style.transform = transforms[idx] || `rotateY(${angle}deg) translateZ(${tz.value})`;
+watch(() => props.rolling, (val) => {
+  if (val) {
+    // Cycle through random faces during roll
+    clearInterval(cycleTimer);
+    cycleTimer = setInterval(() => {
+      displayFace.value = props.faces[Math.floor(Math.random() * props.faces.length)];
+    }, 80);
   } else {
-    // Cylindrical prism for non-cube dice
-    style.transform = `rotateY(${angle}deg) translateZ(${tz.value})`;
+    clearInterval(cycleTimer);
+    // Show result if provided, otherwise random
+    if (props.result > 0) {
+      displayFace.value = props.result;
+    }
   }
-  return style;
-}
+});
+
+const containerStyle = {
+  width: `${props.size}px`,
+  height: `${props.size}px`,
+};
+
+const faceStyle = {
+  width: `${props.size}px`,
+  height: `${props.size}px`,
+  backgroundColor: props.material.color1,
+  backgroundImage: `linear-gradient(135deg, ${props.material.color1}, ${props.material.color2})`,
+  color: '#3a2a10',
+};
 </script>
 
 <style scoped>
-.dice-cube-container {
-  perspective: 300px;
-}
-.dice-cube {
-  position: relative;
-  transform-style: preserve-3d;
-  transition: transform 0.1s linear;
-}
-.dice-cube.rolling {
-  animation: roll 0.6s ease-out;
-}
-.face {
-  position: absolute;
-  border-radius: 8px;
+.dice-face {
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  font-weight: bold;
-  box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);
-  backface-visibility: hidden;
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.3), 0 3px 8px rgba(0,0,0,0.35);
 }
-
-@keyframes roll {
-  0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-  25%  { transform: rotateX(180deg) rotateY(90deg) rotateZ(45deg); }
-  50%  { transform: rotateX(360deg) rotateY(180deg) rotateZ(90deg); }
-  75%  { transform: rotateX(540deg) rotateY(270deg) rotateZ(135deg); }
-  100% { transform: rotateX(720deg) rotateY(360deg) rotateZ(0deg); }
+.dice-face.rolling {
+  animation: shake 0.15s ease-in-out infinite;
+}
+.dice-num {
+  font-size: 28px;
+  font-weight: bold;
+}
+@keyframes shake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-8deg) scale(1.05); }
+  75% { transform: rotate(8deg) scale(0.95); }
 }
 </style>
