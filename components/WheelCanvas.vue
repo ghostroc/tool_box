@@ -2,17 +2,18 @@
   <view class="wheel-canvas-wrapper">
     <view
       class="wheel-spin-layer"
-      :class="{ spinning: isSpinning }"
-      :style="{ transform: `rotate(${displayRotation}deg)` }"
+      :class="{ spinning }"
+      :style="{ transform: `rotate(${rotation}deg)` }"
     >
-      <canvas
-        :id="canvasId"
-        class="wheel-canvas"
-        :width="size"
-        :height="size"
-        :style="{ width: size + 'px', height: size + 'px' }"
-        @click="handleSpin"
-      ></canvas>
+        <canvas
+          :id="canvasId"
+          type="2d"
+          :canvas-id="canvasId"
+          class="wheel-canvas"
+          :width="size"
+          :height="size"
+          :style="{ width: size + 'px', height: size + 'px' }"
+        ></canvas>
     </view>
     <view class="wheel-pointer">
       <view class="pointer-arrow"></view>
@@ -21,7 +22,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted, nextTick } from 'vue';
+import { watch, onMounted, onUnmounted, nextTick, getCurrentInstance } from 'vue';
 
 const props = defineProps({
   canvasId: { type: String, default: 'wheel-canvas' },
@@ -31,28 +32,32 @@ const props = defineProps({
   spinning: { type: Boolean, default: false },
   rotation: { type: Number, default: 0 },
 });
+const instance = getCurrentInstance();
+let ctx = null;
+let disposed = false;
 
-const emit = defineEmits(['spinEnd']);
+function prepareCanvas(canvas) {
+  if (!canvas || disposed) return;
+  const ratio = uni.getSystemInfoSync().pixelRatio || 1;
+  canvas.width = props.size * ratio;
+  canvas.height = props.size * ratio;
+  ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+  drawWheel();
+}
 
-const isSpinning = ref(false);
-const displayRotation = ref(0);
-
-watch(() => props.spinning, (val) => {
-  isSpinning.value = val;
-});
-
-watch(() => props.rotation, (val) => {
-  displayRotation.value = val;
-});
-
-function getNativeCtx() {
-  const canvas = document.getElementById(props.canvasId);
-  if (!canvas) return null;
-  return canvas.getContext('2d');
+function initCanvas() {
+  // #ifdef MP-WEIXIN
+  uni.createSelectorQuery().in(instance.proxy).select('#' + props.canvasId)
+    .fields({ node: true, size: true }).exec(items => prepareCanvas(items[0]?.node));
+  // #endif
+  // #ifdef H5
+  const element = document.getElementById(props.canvasId);
+  prepareCanvas(element?.getContext ? element : element?.querySelector('canvas'));
+  // #endif
 }
 
 function drawWheel() {
-  const ctx = getNativeCtx();
   if (!ctx) return;
 
   const size = props.size;
@@ -67,7 +72,7 @@ function drawWheel() {
 
   const anglePer = (2 * Math.PI) / segments;
 
-  // 木纹外框
+  // Wood outer ring
   ctx.beginPath();
   ctx.arc(cx, cy, r + 10, 0, 2 * Math.PI);
   ctx.fillStyle = '#5c3a1e';
@@ -78,7 +83,7 @@ function drawWheel() {
   ctx.fillStyle = '#c4a97d';
   ctx.fill();
 
-  // 分区
+  // Segments
   props.options.forEach((opt, i) => {
     const startAngle = i * anglePer - Math.PI / 2;
     const endAngle = (i + 1) * anglePer - Math.PI / 2;
@@ -90,7 +95,7 @@ function drawWheel() {
     ctx.fillStyle = optColor || props.colors[i % props.colors.length];
     ctx.fill();
 
-    // 分割线
+    // Divider lines
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + r * Math.cos(startAngle), cy + r * Math.sin(startAngle));
@@ -98,10 +103,11 @@ function drawWheel() {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // 文字 — 沿扇区角平分线（径向）排列
+    // Text along segment bisector
     const midAngle = startAngle + anglePer / 2;
     const textR = r * 0.55;
-    const label = typeof opt === 'string' ? opt : (opt.text || opt.label || '');
+    const text = typeof opt === 'string' ? opt : (opt.text || opt.label || '');
+    const label = text.length > 8 ? text.slice(0, 7) + '…' : text;
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(midAngle);
@@ -109,7 +115,6 @@ function drawWheel() {
     ctx.font = 'bold 13px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    // 左半边的文字翻转180°避免倒置
     if (Math.cos(midAngle) < 0) {
       ctx.rotate(Math.PI);
       ctx.fillText(label, -textR, 0);
@@ -119,7 +124,7 @@ function drawWheel() {
     ctx.restore();
   });
 
-  // 中心圆
+  // Center circle
   ctx.beginPath();
   ctx.arc(cx, cy, 16, 0, 2 * Math.PI);
   ctx.fillStyle = '#f5e6d3';
@@ -134,17 +139,10 @@ function drawWheel() {
   ctx.fill();
 }
 
-function handleSpin() {
-  if (props.spinning) return;
-}
-
-watch(() => props.options, () => {
-  nextTick(drawWheel);
-});
-
-onMounted(() => {
-  nextTick(drawWheel);
-});
+watch(() => props.options, () => nextTick(drawWheel), { deep: true });
+watch(() => props.size, () => nextTick(initCanvas));
+onMounted(() => nextTick(initCanvas));
+onUnmounted(() => { disposed = true; ctx = null; });
 </script>
 
 <style scoped>

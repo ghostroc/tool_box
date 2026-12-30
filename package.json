@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "test": "node --test tests/*.test.cjs",
     "dev:mp-weixin": "UNI_INPUT_DIR=$(pwd) uni -p mp-weixin",
     "dev:h5": "UNI_INPUT_DIR=$(pwd) vite --host",
     "dev:app": "UNI_INPUT_DIR=$(pwd) uni -p app",

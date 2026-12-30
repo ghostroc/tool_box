@@ -1,5 +1,5 @@
 <template>
-  <view class="edit-page">
+  <view :style="pageStyle" class="edit-page">
     <view class="top-bar">
       <text class="back-btn" @click="goBack">← 转盘</text>
       <text class="page-title">编辑转盘</text>
@@ -56,6 +56,8 @@
 </template>
 
 <script setup>
+import { getPageStyle } from '@/utils/page-layout.js';
+const pageStyle = getPageStyle();
 import { ref } from 'vue';
 import { load, save } from '@/utils/storage.js';
 
@@ -133,7 +135,7 @@ function saveAndBack() {
       { text: '选项2', color: '#f1c40f' },
     ],
   });
-  uni.navigateTo({ url: '/pages/wheel/index' });
+  uni.navigateBack();
 }
 
 function saveAsTemplate() {
@@ -155,16 +157,18 @@ function saveAsTemplate() {
   uni.showToast({ title: '已保存到模板库', icon: 'success', duration: 1500 });
 }
 
-function goBack() { uni.navigateTo({ url: '/pages/wheel/index' }); }
+function goBack() { uni.navigateBack(); }
 
 loadData();
 </script>
 
 <style scoped>
 .edit-page {
-  min-height: 100vh;
+  height: 100%;
+  box-sizing: border-box;
   padding: 16px;
   background: var(--color-bg);
+  overflow-y: auto;
 }
 .top-bar {
   display: flex;

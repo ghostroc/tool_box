@@ -3,6 +3,10 @@ import uni from '@dcloudio/vite-plugin-uni';
 
 export default defineConfig({
   plugins: [uni()],
+  // Raw Vite and uni's static copier must write into the same H5 directory.
+  ...(!process.env.UNI_PLATFORM || process.env.UNI_PLATFORM === 'h5'
+    ? { build: { outDir: 'dist/build/h5' } }
+    : {}),
   resolve: {
     alias: {
       vue: '@dcloudio/uni-h5-vue',

@@ -1,5 +1,5 @@
 <template>
-  <view class="templates-page">
+  <view :style="pageStyle" class="templates-page">
     <view class="top-bar">
       <text class="back-btn" @click="goBack">← 转盘</text>
       <text class="page-title">模板库</text>
@@ -38,6 +38,8 @@
 </template>
 
 <script setup>
+import { getPageStyle } from '@/utils/page-layout.js';
+const pageStyle = getPageStyle();
 import { ref } from 'vue';
 import { load, save } from '@/utils/storage.js';
 
@@ -82,19 +84,21 @@ function applyTemplate(tpl) {
     options: tpl.options.map(o => ({ text: o.text, color: o.color })),
   });
   uni.showToast({ title: '模板已套用', icon: 'success', duration: 1000 });
-  setTimeout(() => uni.navigateTo({ url: '/pages/wheel/index' }), 1000);
+  setTimeout(() => uni.navigateBack(), 1000);
 }
 
-function goBack() { uni.navigateTo({ url: '/pages/wheel/index' }); }
+function goBack() { uni.navigateBack(); }
 
 loadTemplates();
 </script>
 
 <style scoped>
 .templates-page {
-  min-height: 100vh;
+  height: 100%;
+  box-sizing: border-box;
   padding: 16px;
   background: var(--color-bg);
+  overflow-y: auto;
 }
 .top-bar {
   display: flex;

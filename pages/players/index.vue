@@ -1,5 +1,5 @@
 <template>
-  <view class="players-page">
+  <view :style="pageStyle" class="players-page" @touchmove.stop.prevent="blockScroll">
     <view class="top-bar">
       <text class="back-btn" @click="goBack">← 百宝箱</text>
       <text class="page-title">玩家工具</text>
@@ -18,18 +18,25 @@
       </view>
     </view>
 
-    <PlayerTouchZone
-      :key="zoneKey"
-      :mode="currentMode"
-      @touchCountChange="count = $event"
-    />
-
+    <view class="zone-host">
+      <PlayerTouchZone
+        :key="zoneKey"
+        :mode="currentMode"
+        @touchCountChange="count = $event"
+      />
+    </view>
   </view>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { getPageStyle } from '@/utils/page-layout.js';
+import { ref } from 'vue';
+import { onHide } from '@dcloudio/uni-app';
 import PlayerTouchZone from '@/components/PlayerTouchZone.vue';
+
+const pageStyle = { ...getPageStyle(), paddingBottom: '0px' };
+// The page catches touchmove even on the header, outside the multi-touch zone.
+function blockScroll() {}
 
 const modes = [
   { id: 'draw', icon: '🎯', label: '抽人', revealHint: '随机保留 1 个光点' },
@@ -41,7 +48,7 @@ const currentMode = ref('draw');
 const count = ref(0);
 const zoneKey = ref(0);
 
-const currentModeDef = computed(() => modes.find(m => m.id === currentMode.value));
+onHide(resetZone);
 
 function switchMode(id) {
   currentMode.value = id;
@@ -52,18 +59,25 @@ function resetZone() {
   zoneKey.value++;
 }
 
-function goBack() { uni.navigateTo({ url: '/pages/index/index' }); }
+function goBack() { uni.navigateBack(); }
 </script>
 
 <style scoped>
 .players-page {
-  min-height: 100vh;
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  box-sizing: border-box;
   padding: 16px;
-  padding-bottom: 24px;
+  padding-bottom: 0;
   background: var(--color-bg);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
+.zone-host { flex: 1; min-height: 0; position: relative; }
 .top-bar {
   display: flex;
   justify-content: space-between;

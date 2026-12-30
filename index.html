@@ -34,6 +34,12 @@
           { path: 'pages/wheel/edit', meta: {}, style: {} },
           { path: 'pages/wheel/templates', meta: {}, style: {} },
           { path: 'pages/players/index', meta: {}, style: {} },
+          { path: 'pages/scoreboard/index', meta: {}, style: {} },
+          { path: 'pages/other/index', meta: {}, style: {} },
+          { path: 'pages/decrypto/index', meta: {}, style: {} },
+          { path: 'pages/sudoku/index', meta: {}, style: {} },
+          { path: 'pages/minesweeper/index', meta: {}, style: {} },
+          { path: 'pages/breakout/index', meta: {}, style: {} },
         ];
         window.__uniConfig = {
           pages: pages.map(function (p) { return p.path; }),
@@ -60,6 +66,7 @@
         // Home page redirect: '/' → first page
         window.__uniRoutes.push({
           path: '/',
+          meta: {},
           redirect: '/' + pages[0].path,
         });
       })();

@@ -29,4 +29,15 @@ export const DEFAULT_DICE_COMBO = [
   { id: 'preset-d6', count: 1 },
 ];
 
+// Older libraries may contain just the user's dice. Restore missing presets without losing finishes.
+export function mergeDiceLibrary(saved) {
+  const library = Array.isArray(saved) ? saved : [];
+  const presets = PRESET_DICE.map(die => {
+    const stored = library.find(item => item?.id === die.id);
+    const material = MATERIALS.some(m => m.id === stored?.material) ? stored.material : die.material;
+    return { ...die, material };
+  });
+  return [...presets, ...library.filter(die => die?.id && !die.isPreset && !presets.some(p => p.id === die.id))];
+}
+
 export default { MATERIALS, PRESET_DICE, DEFAULT_DICE_COMBO };

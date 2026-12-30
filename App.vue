@@ -9,6 +9,20 @@ onLaunch(() => {});
 
 <style>
 /* Dark theme token system — black background, warm gold accents */
+
+/* #ifdef H5 */
+view { display: block; }
+html, body, #app, uni-app, uni-page, uni-page-wrapper, uni-page-body { height: 100%; }
+/* #endif */
+
+/* #ifdef MP-WEIXIN */
+page {
+  box-sizing: border-box;
+  height: 100vh;
+  overflow: hidden;
+}
+/* #endif */
+
 :root, page, uni-page {
   --color-bg: #121212;
   --color-bg-dark: #0a0a0a;

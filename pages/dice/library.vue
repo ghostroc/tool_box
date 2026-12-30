@@ -1,54 +1,35 @@
 <template>
-  <view class="library-page">
+  <view :style="pageStyle" class="library-page">
     <view class="top-bar">
       <text class="back-btn" @click="goBack">← 骰子</text>
       <text class="page-title">骰子库</text>
       <text class="add-btn" @click="addCustom">+ 自定义</text>
     </view>
 
-    <view class="section">
-      <text class="section-title">预设骰子</text>
+    <view v-for="section in sections" :key="section.title" class="section">
+      <text class="section-title">{{ section.title }}</text>
       <view class="dice-list">
-        <view
-          v-for="d in presets"
-          :key="d.id"
-          class="dice-item"
-          :class="{ selected: isSelected(d.id) }"
-        >
-          <view class="dice-tag" @click="toggleDice(d)">{{ d.name }}</view>
-          <text class="dice-info" @click="toggleDice(d)">{{ d.faces }}面 · {{ getMaterialName(d.material) }}</text>
-          <view v-if="countOf(d.id) > 0" class="dice-count-controls">
-            <view class="count-btn" @click.stop="decreaseDice(d)">−</view>
-            <text class="count-num">{{ countOf(d.id) }}</text>
-            <view class="count-btn" @click.stop="toggleDice(d)">+</view>
+        <view v-for="d in section.items" :key="d.id" class="dice-item" :class="{ selected: isSelected(d.id) }">
+          <view class="dice-row">
+            <button class="dice-tag" @click="toggleDice(d)">{{ d.name }}</button>
+            <button class="finish-btn" :aria-label="d.name + ' 材质 ' + getMaterialName(d.material)"
+              :aria-expanded="editingId === d.id" @click="editingId = editingId === d.id ? '' : d.id">
+              <view class="material-swatch" :style="{ background: swatch(d.material) }"></view>
+              <text>{{ getMaterialName(d.material) }} {{ editingId === d.id ? '⌃' : '⌄' }}</text>
+            </button>
+            <view class="dice-count-controls">
+              <button v-if="countOf(d.id)" class="count-btn" :aria-label="'减少 ' + d.name" @click="decreaseDice(d)">−</button>
+              <text v-if="countOf(d.id)" class="count-num">{{ countOf(d.id) }}</text>
+              <button class="count-btn" :aria-label="'增加 ' + d.name" @click="toggleDice(d)">+</button>
+            </view>
+            <button v-if="!d.isPreset" class="delete-icon" :aria-label="'删除 ' + d.name" @click="removeCustom(d.id)">×</button>
           </view>
-          <view v-else class="dice-add-btn" @click.stop="toggleDice(d)">
-            <text>+</text>
+          <view v-if="editingId === d.id" class="finish-options">
+            <button v-for="m in MATERIALS" :key="m.id" class="finish-choice"
+              :class="{ active: d.material === m.id }" :aria-pressed="d.material === m.id" @click="setMaterial(d.id, m.id)">
+              <view class="material-swatch" :style="{ background: swatch(m.id) }"></view>{{ m.name }}
+            </button>
           </view>
-        </view>
-      </view>
-    </view>
-
-    <view class="section" v-if="customs.length > 0">
-      <text class="section-title">自定义骰子</text>
-      <view class="dice-list">
-        <view
-          v-for="d in customs"
-          :key="d.id"
-          class="dice-item"
-          :class="{ selected: isSelected(d.id) }"
-        >
-          <view class="dice-tag" @click="toggleDice(d)">{{ d.name }}</view>
-          <text class="dice-info" @click="toggleDice(d)">{{ d.faces }}面 · {{ getMaterialName(d.material) }}</text>
-          <view v-if="countOf(d.id) > 0" class="dice-count-controls">
-            <view class="count-btn" @click.stop="decreaseDice(d)">−</view>
-            <text class="count-num">{{ countOf(d.id) }}</text>
-            <view class="count-btn" @click.stop="toggleDice(d)">+</view>
-          </view>
-          <view v-else class="dice-add-btn" @click.stop="toggleDice(d)">
-            <text>+</text>
-          </view>
-          <text class="delete-icon" @click.stop="removeCustom(d.id)">🗑️</text>
         </view>
       </view>
     </view>
@@ -83,11 +64,14 @@
 </template>
 
 <script setup>
+import { getPageStyle } from '@/utils/page-layout.js';
+const pageStyle = { ...getPageStyle(), paddingBottom: 'calc(100px + env(safe-area-inset-bottom))' };
 import { ref, computed, onMounted } from 'vue';
 import { load, save } from '@/utils/storage.js';
-import { MATERIALS, PRESET_DICE } from '@/utils/dice-presets.js';
+import { MATERIALS, mergeDiceLibrary, DEFAULT_DICE_COMBO } from '@/utils/dice-presets.js';
 
-const presets = ref(PRESET_DICE);
+const presets = ref([]);
+const editingId = ref('');
 const customs = ref([]);
 const selectedIds = ref([]);
 const showAddForm = ref(false);
@@ -95,9 +79,33 @@ const newDice = ref({ name: '', faces: 6, material: 'wood' });
 
 const allDice = computed(() => [...presets.value, ...customs.value]);
 
+const sections = computed(() => [
+  { title: '预设骰子', items: presets.value },
+  { title: '自定义骰子', items: customs.value },
+].filter(section => section.items.length));
+
+function setMaterial(id, material) {
+  const die = allDice.value.find(item => item.id === id);
+  if (!die || !MATERIALS.some(m => m.id === material)) return;
+  die.material = material;
+  save('dice_library', allDice.value);
+  editingId.value = '';
+}
+
+function swatch(id) {
+  const m = MATERIALS.find(item => item.id === id) || MATERIALS[0];
+  return `linear-gradient(135deg, ${m.color1}, ${m.color2})`;
+}
+
+function readCombo() {
+  return load('dice_current', { dice: DEFAULT_DICE_COMBO.map(item => ({ ...item })) });
+}
+
 function loadData() {
-  customs.value = load('dice_library', []).filter(d => !d.isPreset);
-  const combo = load('dice_current', { dice: [] });
+  const library = mergeDiceLibrary(load('dice_library', []));
+  presets.value = library.filter(d => d.isPreset);
+  customs.value = library.filter(d => !d.isPreset);
+  const combo = readCombo();
   selectedIds.value = (combo.dice || []).map(d => d.id);
 }
 
@@ -109,7 +117,7 @@ function countOf(id) {
 }
 
 function toggleDice(dice) {
-  const combo = load('dice_current', { dice: [] }) || { dice: [] };
+  const combo = readCombo();
   const idx = combo.dice.findIndex(dc => dc.id === dice.id);
   if (idx >= 0) {
     combo.dice[idx].count++;
@@ -122,7 +130,7 @@ function toggleDice(dice) {
 }
 
 function decreaseDice(dice) {
-  const combo = load('dice_current', { dice: [] }) || { dice: [] };
+  const combo = readCombo();
   const idx = combo.dice.findIndex(dc => dc.id === dice.id);
   if (idx >= 0) {
     combo.dice[idx].count--;
@@ -146,7 +154,7 @@ function saveCustom() {
     material: newDice.value.material,
     isPreset: false,
   };
-  const library = load('dice_library', []);
+  const library = mergeDiceLibrary(load('dice_library', []));
   library.push(dice);
   save('dice_library', library);
   customs.value.push(dice);
@@ -155,23 +163,25 @@ function saveCustom() {
 }
 
 function removeCustom(id) {
-  let library = load('dice_library', []);
+  let library = mergeDiceLibrary(load('dice_library', []));
   library = library.filter(d => d.id !== id);
   save('dice_library', library);
   customs.value = customs.value.filter(d => d.id !== id);
-  const combo = load('dice_current', { dice: [] });
+  const combo = readCombo();
   combo.dice = combo.dice.filter(dc => dc.id !== id);
   save('dice_current', combo);
+  refreshCombo();
+  selectedIds.value = combo.dice.map(d => d.id);
 }
 
 function getMaterialName(id) {
   return (MATERIALS.find(m => m.id === id) || {}).name || '木质';
 }
 
-const comboData = ref(load('dice_current', { dice: [] }));
+const comboData = ref(readCombo());
 
 function refreshCombo() {
-  comboData.value = load('dice_current', { dice: [] });
+  comboData.value = readCombo();
 }
 
 const selectedSummary = computed(() => {
@@ -182,16 +192,20 @@ const selectedSummary = computed(() => {
   }).filter(Boolean).join(', ');
 });
 
-function goBack() { uni.navigateTo({ url: '/pages/dice/index' }); }
+function goBack() { uni.navigateBack(); }
 
 onMounted(loadData);
 </script>
 
 <style scoped>
+button { margin: 0; padding: 0; font: inherit; color: inherit; line-height: 1.3; background: transparent; border: 0; }
+button::after { border: 0; }
 .library-page {
-  min-height: 100vh;
-  padding: 16px;
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 16px 16px 100px;
   background: var(--color-bg);
+  overflow-y: auto;
 }
 .top-bar {
   display: flex;
@@ -213,13 +227,11 @@ onMounted(loadData);
 }
 .dice-list { display: flex; flex-direction: column; gap: 8px; }
 .dice-item {
-  display: flex;
-  align-items: center;
-  padding: 12px 14px;
+  display: block;
+  padding: 7px 10px;
   background: rgba(255,255,255,0.06);
   border-radius: 10px;
   border: 1px solid var(--color-border);
-  gap: 10px;
 }
 .dice-item.selected {
   border-color: var(--color-wood);
@@ -233,17 +245,17 @@ onMounted(loadData);
   font-size: 12px;
   font-weight: bold;
 }
-.dice-info { font-size: 11px; color: var(--color-text-dim); flex: 1; }
+
 .dice-count-controls {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 .count-btn {
-  width: 24px;
-  height: 24px;
+  width: 34px;
+  height: 38px;
   background: rgba(196,169,125,0.2);
-  border-radius: 50%;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -258,20 +270,6 @@ onMounted(loadData);
   min-width: 16px;
   text-align: center;
 }
-.dice-add-btn {
-  width: 28px;
-  height: 28px;
-  background: var(--color-wood);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  color: #2d1f0a;
-  font-weight: bold;
-}
-.delete-icon { font-size: 16px; padding: 4px; }
-
 .add-form {
   margin-top: 16px;
   padding: 16px;
@@ -322,13 +320,24 @@ onMounted(loadData);
 
 .current-combo {
   position: fixed;
-  bottom: 16px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
   left: 16px;
   right: 16px;
   padding: 12px;
-  background: rgba(0,0,0,0.5);
+  background: #201b16;
   border-radius: 10px;
   border: 1px solid var(--color-wood);
 }
 .combo-label { font-size: 12px; color: var(--color-wood); }
+
+.dice-row, .finish-btn, .finish-choice { display: flex; align-items: center; }
+.dice-row { gap: 8px; }
+.dice-tag { max-width: 28%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 34px; }
+.finish-btn { flex: 1; min-height: 44px; gap: 6px; font-size: 12px; color: var(--color-text); justify-content: flex-start; }
+.finish-options { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; padding: 6px 0; border-top: 1px solid var(--color-border); }
+.finish-choice { padding: 0; gap: 4px; justify-content: center; min-height: 40px; border-radius: 7px; font-size: 12px; color: var(--color-text-dim); }
+.finish-choice.active { background: #453627; color: var(--color-accent-light); }
+
+.delete-icon { width: 28px; font-size: 20px; color: var(--color-text-dim); }
+
 </style>

@@ -18,6 +18,10 @@
       </view>
       <!-- 玩家：emoji -->
       <text v-else-if="icon === 'players'" class="icon-emoji">👥</text>
+      <view v-else-if="icon === 'scoreboard'" class="icon-scoreboard">
+        <text>0</text><text>0</text>
+      </view>
+      <view v-else-if="icon === 'other'" class="icon-other"><view></view><view></view><view></view><view></view></view>
       <!-- 自定义 -->
       <text v-else class="icon-emoji">{{ icon }}</text>
     </view>
@@ -67,6 +71,11 @@ function handleClick() {
   font-size: 44px;
   line-height: 1;
 }
+.icon-scoreboard { display: flex; gap: 3px; border: 2px solid var(--color-accent); padding: 4px; border-radius: 6px; }
+.icon-scoreboard text { display: block; width: 20px; line-height: 28px; text-align: center; background: var(--color-accent); color: #2d1f0a; font-size: 23px; font-weight: bold; border-radius: 2px; }
+.icon-other { display: grid; grid-template-columns: 18px 18px; gap: 6px; transform: rotate(-8deg); }
+.icon-other view { width: 18px; height: 18px; border: 2px solid var(--color-accent); border-radius: 4px; box-sizing: border-box; }
+.icon-other view:first-child { background: var(--color-accent); }
 /* CSS 骰子堆叠 */
 .icon-dice-stack {
   position: relative;

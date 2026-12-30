@@ -3,8 +3,8 @@
     {
       "path": "pages/index/index",
       "style": {
-        "navigationBarTitleText": "工具箱",
-        "navigationBarBackgroundColor": "#2d4a2d",
+        "navigationBarTitleText": "百宝箱",
+        "navigationBarBackgroundColor": "#0a0a0a",
         "navigationBarTextStyle": "white"
       }
     },
@@ -12,7 +12,7 @@
       "path": "pages/dice/index",
       "style": {
         "navigationBarTitleText": "骰子",
-        "navigationBarBackgroundColor": "#2d4a2d",
+        "navigationBarBackgroundColor": "#0a0a0a",
         "navigationBarTextStyle": "white"
       }
     },
@@ -20,7 +20,7 @@
       "path": "pages/dice/library",
       "style": {
         "navigationBarTitleText": "骰子库",
-        "navigationBarBackgroundColor": "#2d4a2d",
+        "navigationBarBackgroundColor": "#0a0a0a",
         "navigationBarTextStyle": "white"
       }
     },
@@ -28,7 +28,7 @@
       "path": "pages/wheel/index",
       "style": {
         "navigationBarTitleText": "转盘",
-        "navigationBarBackgroundColor": "#2d4a2d",
+        "navigationBarBackgroundColor": "#0a0a0a",
         "navigationBarTextStyle": "white"
       }
     },
@@ -36,7 +36,7 @@
       "path": "pages/wheel/edit",
       "style": {
         "navigationBarTitleText": "编辑转盘",
-        "navigationBarBackgroundColor": "#2d4a2d",
+        "navigationBarBackgroundColor": "#0a0a0a",
         "navigationBarTextStyle": "white"
       }
     },
@@ -44,7 +44,15 @@
       "path": "pages/wheel/templates",
       "style": {
         "navigationBarTitleText": "模板库",
-        "navigationBarBackgroundColor": "#2d4a2d",
+        "navigationBarBackgroundColor": "#0a0a0a",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/scoreboard/index",
+      "style": {
+        "navigationBarTitleText": "记分板",
+        "navigationBarBackgroundColor": "#0a0a0a",
         "navigationBarTextStyle": "white"
       }
     },
@@ -52,15 +60,38 @@
       "path": "pages/players/index",
       "style": {
         "navigationBarTitleText": "玩家工具",
-        "navigationBarBackgroundColor": "#2d4a2d",
+        "disableScroll": true,
+        "app-plus": { "bounce": "none" },
+        "navigationBarBackgroundColor": "#0a0a0a",
         "navigationBarTextStyle": "white"
       }
+    },
+    {
+      "path": "pages/other/index",
+      "style": { "navigationBarTitleText": "其他" }
+    },
+    {
+      "path": "pages/decrypto/index",
+      "style": { "navigationBarTitleText": "谍报风云" }
+    },
+    {
+      "path": "pages/sudoku/index",
+      "style": { "navigationBarTitleText": "数独" }
+    },
+    {
+      "path": "pages/minesweeper/index",
+      "style": { "navigationBarTitleText": "扫雷" }
+    },
+    {
+      "path": "pages/breakout/index",
+      "style": { "navigationBarTitleText": "打砖块" }
     }
   ],
   "globalStyle": {
-    "navigationBarBackgroundColor": "#2d4a2d",
+    "navigationStyle": "custom",
+    "navigationBarBackgroundColor": "#0a0a0a",
     "navigationBarTextStyle": "white",
-    "backgroundColor": "#3e5c3e",
+    "backgroundColor": "#0a0a0a",
     "backgroundTextStyle": "light"
   },
   "easycom": {

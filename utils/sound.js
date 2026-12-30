@@ -1,58 +1,62 @@
-// utils/sound.js — 音效管理
-
+// Short, locally generated sounds. Audio failure must never interrupt a game.
 let diceAudio = null;
 let wheelAudio = null;
+let wheelTimer = null;
 
-/**
- * 播放骰子摇动音效（循环）
- */
+function createAudio(src, loop = false) {
+  try {
+    const audio = uni.createInnerAudioContext();
+    audio.src = src;
+    audio.loop = loop;
+    audio.volume = 0.45;
+    audio.onError(() => {});
+    return audio;
+  } catch { return null; }
+}
+
+function play(audio) {
+  if (!audio) return;
+  try { audio.seek(0); audio.play(); } catch { /* Sound is optional. */ }
+}
+
+function stop(audio) {
+  if (!audio) return;
+  try { audio.stop(); } catch { /* Device may already have released it. */ }
+}
+
 export function playDiceShake() {
-  if (!diceAudio) {
-    diceAudio = uni.createInnerAudioContext();
-    diceAudio.src = '/static/sounds/dice-shake.mp3';
-    diceAudio.loop = true;
-  }
-  diceAudio.seek(0);
-  diceAudio.play();
+  if (!diceAudio) diceAudio = createAudio('/static/sounds/dice-shake.wav', true);
+  play(diceAudio);
 }
 
-/**
- * 停止骰子摇动音效
- */
-export function stopDiceShake() {
-  if (diceAudio) {
-    diceAudio.stop();
+export function stopDiceShake() { stop(diceAudio); }
+
+export function playWheelTick(duration = 4000) {
+  stopWheelTick();
+  if (!wheelAudio) wheelAudio = createAudio('/static/sounds/wheel-tick.wav');
+  const start = Date.now();
+  function tick() {
+    const elapsed = Date.now() - start;
+    if (elapsed >= duration) return;
+    play(wheelAudio);
+    const delay = 55 + 400 * (elapsed / duration) ** 2;
+    wheelTimer = setTimeout(tick, Math.min(delay, duration - elapsed));
   }
+  tick();
 }
 
-/**
- * 播放转盘刻度音效
- */
-export function playWheelTick() {
-  if (!wheelAudio) {
-    wheelAudio = uni.createInnerAudioContext();
-    wheelAudio.src = '/static/sounds/wheel-tick.mp3';
-    wheelAudio.loop = true;
-  }
-  wheelAudio.seek(0);
-  wheelAudio.play();
-}
-
-/**
- * 停止转盘刻度音效
- */
 export function stopWheelTick() {
-  if (wheelAudio) {
-    wheelAudio.stop();
-  }
+  clearTimeout(wheelTimer);
+  wheelTimer = null;
+  stop(wheelAudio);
 }
 
-/**
- * 销毁所有音频实例
- */
 export function destroyAll() {
-  if (diceAudio) { diceAudio.destroy(); diceAudio = null; }
-  if (wheelAudio) { wheelAudio.destroy(); wheelAudio = null; }
+  stopWheelTick();
+  stopDiceShake();
+  for (const audio of [diceAudio, wheelAudio]) {
+    try { audio?.destroy(); } catch { /* Already released. */ }
+  }
+  diceAudio = null;
+  wheelAudio = null;
 }
-
-export default { playDiceShake, stopDiceShake, playWheelTick, stopWheelTick, destroyAll };

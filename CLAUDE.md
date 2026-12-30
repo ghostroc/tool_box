@@ -94,7 +94,7 @@ Missing any of these causes a TypeError during page mount.
 | `main.js` | Must export `createApp()` returning `{ app }`. The framework wraps this for SSR. Auto-mount in browser via `typeof window` check. |
 | `App.vue` | Root component. Must have `<router-view />` in template. Defines CSS custom properties for the warm board game theme. |
 | `utils/storage.js` | Wraps `uni.getStorageSync/setStorageSync` with `toolbox_` prefix. Use `load(key, fallback)` / `save(key, value)`. |
-| `utils/sound.js` | Manages `uni.createInnerAudioContext` instances for dice shake and wheel tick. Sound files are empty placeholders at `static/sounds/`. |
+| `utils/sound.js` | Manages `uni.createInnerAudioContext` instances for dice shake and wheel tick. Original PCM WAV sound effects live at `static/sounds/`; regenerate with `python3 scripts/generate-sounds.py`. |
 
 ## Component Tree (H5)
 
@@ -109,12 +109,12 @@ App.vue (<router-view>)
 
 - Home page (`pages/index/index.vue`) reads `tool_order` from storage, sorts tools by `useCount * 0.7 + recency * 0.3`
 - Dice combo stored as `dice_current: { dice: [{ id, count }] }`; library as `dice_library`
-- Wheel state stored as `wheel_current: { options: string[], colors: string[] }`; history as `wheel_history` (max 5)
+- Wheel state stored as `wheel_current: { options: [{ text, color }] }`; history as `wheel_history: [{ result, options, time }]` (max 5)
 - All keys use `toolbox_` prefix, handled by `utils/storage.js`
 
 ## Duplicate Files Warning
 
-The project has source files at both root level and `src/`. The Vite root is the project root (where `index.html` lives), so **root-level files are authoritative**. When editing, update both copies or ensure the root copy is correct. `manifest.json` and `pages.json` are hard-linked between root and `src/`.
+The project has source files at both root level and `src/`. The Vite root is the project root (where `index.html` lives), so **root-level files are authoritative**. Only edit the root source. `src/` is an ignored legacy copy and is no longer hard-linked to the root.
 
 `src/index.html` was deleted to avoid dual entry-point conflicts — do NOT recreate it.
 

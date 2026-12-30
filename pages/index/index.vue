@@ -1,5 +1,5 @@
 <template>
-  <view class="home">
+  <view :style="pageStyle" class="home">
     <view class="home-header">
       <text class="header-title">百宝箱</text>
     </view>
@@ -17,6 +17,8 @@
 </template>
 
 <script setup>
+import { getPageStyle } from '@/utils/page-layout.js';
+const pageStyle = getPageStyle();
 import { ref, computed, onMounted } from 'vue';
 import ToolCard from '@/components/ToolCard.vue';
 import { load, save } from '@/utils/storage.js';
@@ -26,6 +28,8 @@ const tools = ref([
   { id: 'dice', name: '骰子', icon: 'dice' },
   { id: 'players', name: '玩家工具', icon: 'players' },
   { id: 'wheel', name: '转盘', icon: 'wheel' },
+  { id: 'scoreboard', name: '记分板', icon: 'scoreboard' },
+  { id: 'other', name: '其他', icon: 'other' },
 ]);
 
 const sortedTools = computed(() => {
@@ -58,6 +62,8 @@ function openTool(tool) {
     dice: '/pages/dice/index',
     wheel: '/pages/wheel/index',
     players: '/pages/players/index',
+    scoreboard: '/pages/scoreboard/index',
+    other: '/pages/other/index',
   };
   uni.navigateTo({ url: routes[tool.id] });
 }
@@ -87,9 +93,11 @@ onMounted(() => {
 
 <style scoped>
 .home {
-  min-height: 100vh;
+  height: 100%;
+  box-sizing: border-box;
   padding: 16px;
   background: var(--color-bg);
+  overflow-y: auto;
 }
 .home-header {
   text-align: center;
